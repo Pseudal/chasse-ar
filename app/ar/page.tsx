@@ -5,28 +5,8 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
-
-// DONNÉES HARDCODÉES
-const MONSTERS = {
-  'QR1': {
-    name: 'Citrouille',
-    text: 'Va chercher près de la fontaine !',
-    question: 'Combien de bougies ?',
-    answer: '3'
-  },
-  'QR2': {
-    name: 'Fantôme',
-    text: 'Direction le grand arbre !',
-    question: 'Couleur du banc ?',
-    answer: 'rouge'
-  },
-  'QR3': {
-    name: 'Boss Final',
-    text: 'BRAVO ! Tu as gagné !',
-    question: null,
-    answer: null
-  }
-}
+import { getMonsterById } from '@/data/monsters'
+import type { Monster } from '@/data/types'
 
 function ARContent() {
   const searchParams = useSearchParams()
@@ -38,21 +18,24 @@ function ARContent() {
   const [error, setError] = useState(false)
 
   const id = searchParams.get('id') || 'QR1'
-  const monster = MONSTERS[id as keyof typeof MONSTERS]
+  const monster = getMonsterById(id) || getMonsterById('QR1')!
 
   // Démarrer caméra
   useEffect(() => {
-    navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'environment' }
-    })
-    .then(stream => {
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream
-      }
-    })
-    .catch(err => {
-      console.error('Erreur caméra:', err)
-    })
+    // Vérifier que nous sommes côté client et que l'API est disponible
+    if (typeof window !== 'undefined' && navigator?.mediaDevices?.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' }
+      })
+      .then(stream => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream
+        }
+      })
+      .catch(err => {
+        console.error('Erreur caméra:', err)
+      })
+    }
   }, [])
 
   const checkAnswer = () => {
@@ -81,7 +64,7 @@ function ARContent() {
           <ambientLight intensity={0.5} />
           <pointLight position={[10, 10, 10]} />
           <ReactSuspense fallback={null}>
-            <Monster />
+            <Monster color={monster.color} />
           </ReactSuspense>
         </Canvas>
       </div>
@@ -167,12 +150,21 @@ export default function ARPage() {
   )
 }
 
-// Composant 3D - Cube simple pour commencer
-function Monster() {
+/**
+ * Composant 3D représentant un monstre
+ * Affiche un cube coloré par défaut
+ * Pour utiliser un modèle 3D GLB, décommentez la partie avec useGLTF
+ */
+function Monster({ color = 'orange' }: { color?: string }) {
+  // Pour charger un modèle 3D GLB :
+  // import { useGLTF } from '@react-three/drei'
+  // const { scene } = useGLTF('/models/votre-modele.glb')
+  // return <primitive object={scene} scale={1.5} position={[0, -1, 0]} />
+
   return (
     <mesh rotation={[0, Math.PI / 4, 0]} position={[0, 0, 0]}>
       <boxGeometry args={[1.5, 1.5, 1.5]} />
-      <meshStandardMaterial color="orange" />
+      <meshStandardMaterial color={color} />
     </mesh>
   )
 }
