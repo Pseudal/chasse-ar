@@ -15,6 +15,12 @@ export interface Monster {
   /** Texte d'indice ou de dialogue du monstre */
   text: string
 
+  /** Indice pour trouver le prochain QR code (optionnel) */
+  hint?: string
+
+  /** Emplacement du prochain QR code (optionnel) */
+  nextLocation?: string
+
   /** Question posée au joueur (null si pas de question) */
   question: string | null
 
@@ -29,6 +35,15 @@ export interface Monster {
 
   /** Couleur associée au monstre (pour le cube 3D par défaut) */
   color?: string
+
+  /** Chemin vers le fichier audio pour l'indice (optionnel) */
+  audio?: string
+
+  /** Échelle du modèle 3D (défaut: 1.5) */
+  scale?: number
+
+  /** Position Y du modèle 3D (défaut: -1) */
+  positionY?: number
 }
 
 /**
